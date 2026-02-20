@@ -56,7 +56,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, TaskCardProps & React.HTMLAttr
           ${colors.bg} ${colors.border}
           shadow-sm shadow-gray-200/50
           transition-all duration-200
-          hover:shadow-md hover:scale-[1.02]
+          hover:shadow-md
           ${task.completed ? "opacity-50" : ""}
           cursor-grab active:cursor-grabbing
           overflow-hidden
@@ -93,7 +93,7 @@ const TaskCard = React.forwardRef<HTMLDivElement, TaskCardProps & React.HTMLAttr
                     {/* Reminder icon (when no checkbox) */}
                     {!task.hasCheckbox && (
                         <span className={`mt-0.5 flex-shrink-0 text-xs ${colors.text}`} title="Recordatorio">
-                            📌
+                            🎈
                         </span>
                     )}
 

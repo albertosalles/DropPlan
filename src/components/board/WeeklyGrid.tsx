@@ -21,6 +21,7 @@ import TaskCard from "@/components/cards/TaskCard";
 // ─────────────────────────────────────────────────────────────
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
+import { truncate } from "node:fs";
 
 // ─────────────────────────────────────────────────────────────
 // Props
@@ -132,10 +133,10 @@ export default function WeeklyGrid({
                             x: snappedX,
                             y,
                             w: 4,
-                            h: 4,
-                            minH: 2,
+                            h: 1,
+                            minH: 1,
                             minW: 2,
-                            maxW: 4,
+                            maxW: 28,
                         };
 
                         onDropFromSidebar(taskId, layoutItem);
@@ -172,11 +173,11 @@ export default function WeeklyGrid({
                             gridConfig={{
                                 cols: GRID_COLS,
                                 rowHeight: ROW_HEIGHT,
-                                margin: [4, 4] as readonly [number, number],
+                                margin: [8, 4] as readonly [number, number],
                                 containerPadding: [0, 0] as readonly [number, number],
                                 maxRows: gridTotalH,
                             }}
-                            dragConfig={{ enabled: true, bounded: true, threshold: 3 }}
+                            dragConfig={{ enabled: true, bounded: false, threshold: 3 }}
                             resizeConfig={{
                                 enabled: true,
                                 handles: ["s", "e", "se"] as const,

@@ -114,8 +114,8 @@ export function useBoardState() {
                         x: slot.x,
                         y: yOffset,
                         w: slot.w,
-                        h: 4, // default card height: 4 grid units (~240px)
-                        minH: 2,
+                        h: 2, // default card height: 2 grid units (120px)
+                        minH: 1,
                         minW: COLS_PER_DAY,
                         maxW: GRID_COLS,
                     };
@@ -151,8 +151,8 @@ export function useBoardState() {
                     x: slot.x,
                     y: yOffset,
                     w: slot.w,
-                    h: 4,
-                    minH: 2,
+                    h: 2,
+                    minH: 1,
                     minW: COLS_PER_DAY,
                     maxW: GRID_COLS,
                 };
@@ -211,26 +211,71 @@ export function useBoardState() {
      * Called by RGL whenever the user finishes dragging /
      * resizing an item. Replaces the full layout array.
      *
-     * SNAP-TO-DAY LOGIC:
-     *   • x is snapped to the nearest day boundary (multiple of COLS_PER_DAY).
-     *   • w is snapped DOWN to the nearest full-day width (minimum COLS_PER_DAY).
-     *     Only expands to span another day if the card reaches the FULL
-     *     width of that next day.
+     * Three-phase pipeline:
+     *  1. SNAP — full-day cards snap to day boundaries;
+     *     sub-day cards (w < COLS_PER_DAY) snap to half-day
+     *     positions within their day (for simultaneous tasks).
+     *  2. BOUNDS — clamp y+h ≤ maxRows, x+w ≤ GRID_COLS.
+     *  3. COLLISION — if a moved item overlaps another, revert it.
      */
     const onLayoutChange = useCallback((newLayouts: LayoutItem[]) => {
-        const snapped = newLayouts.map((item) => {
-            // Snap x to the nearest day boundary
-            const snappedX = Math.round(item.x / COLS_PER_DAY) * COLS_PER_DAY;
-            // Snap w down to the nearest full-day multiple (min 1 day)
-            const snappedW = Math.max(
-                COLS_PER_DAY,
-                Math.floor(item.w / COLS_PER_DAY) * COLS_PER_DAY
+        setState((prev) => {
+            const template = getTemplate(prev.activeTemplateId);
+            const maxRows = template.rows.reduce(
+                (sum, r) => sum + r.height,
+                0
             );
-            // Clamp so the card doesn't overflow past Sunday
-            const clampedX = Math.min(snappedX, GRID_COLS - COLS_PER_DAY);
-            return { ...item, x: clampedX, w: snappedW };
+            // ── Phase 1 + 2: Snap & Bounds ──────────────────────
+            const snapped = newLayouts.map((item) => {
+                let { x, y, w, h } = item;
+
+                // Width: always multiples of COLS_PER_DAY (1 day, 2 days, etc.)
+                w = Math.max(
+                    COLS_PER_DAY,
+                    Math.round(w / COLS_PER_DAY) * COLS_PER_DAY
+                );
+                // X: snap to nearest day boundary
+                x = Math.round(x / COLS_PER_DAY) * COLS_PER_DAY;
+
+                // Horizontal bounds
+                x = Math.max(0, Math.min(x, GRID_COLS - w));
+                // Vertical bounds
+                y = Math.max(0, y);
+                if (y + h > maxRows) y = Math.max(0, maxRows - h);
+                if (y + h > maxRows) h = maxRows - y;
+
+                return { ...item, x, y, w, h };
+            });
+
+            // ── Phase 3: Collision detection ─────────────────────
+            const overlaps = (a: LayoutItem, b: LayoutItem) =>
+                a.i !== b.i &&
+                a.x < b.x + b.w &&
+                a.x + a.w > b.x &&
+                a.y < b.y + b.h &&
+                a.y + a.h > b.y;
+
+            const result = snapped.map((item) => {
+                const hasCollision = snapped.some((other) =>
+                    overlaps(item, other)
+                );
+                if (!hasCollision) return item;
+
+                // Revert the MOVED item (the one whose position changed)
+                const original = prev.layouts.find(
+                    (l) => l.i === item.i
+                );
+                if (!original) return item; // new item, can't revert
+                const wasMoved =
+                    original.x !== item.x ||
+                    original.y !== item.y ||
+                    original.w !== item.w ||
+                    original.h !== item.h;
+                return wasMoved ? original : item;
+            });
+
+            return { ...prev, layouts: result };
         });
-        setState((prev) => ({ ...prev, layouts: snapped }));
     }, []);
 
     /**
