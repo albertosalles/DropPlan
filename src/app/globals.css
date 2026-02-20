@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Global styles for DropPlan — Light Mode
+   ───────────────────────────────────────────────────────────── */
+
+/* Scrollbar styling (webkit) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* react-grid-layout overrides – blend with light theme */
+.react-grid-layout {
+  position: relative;
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: rgba(139, 92, 246, 0.15) !important;
+  border: 2px dashed rgba(139, 92, 246, 0.4) !important;
+  border-radius: 0.75rem;
+  opacity: 1 !important;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Disable selection while dragging */
+.react-grid-item.react-draggable-dragging {
+  z-index: 50;
+  user-select: none;
+}
