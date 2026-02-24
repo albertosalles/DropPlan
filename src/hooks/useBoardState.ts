@@ -336,6 +336,30 @@ export function useBoardState() {
         setState((prev) => ({ ...prev, activeTemplateId: templateId }));
     }, []);
 
+    /**
+     * Remove ALL tasks (board + backlog) and clear layouts.
+     */
+    const clearAllTasks = useCallback(() => {
+        setState((prev) => ({
+            ...prev,
+            tasks: [],
+            layouts: [],
+        }));
+    }, []);
+
+    /**
+     * Move every board task back to the backlog.
+     */
+    const moveAllToBacklog = useCallback(() => {
+        setState((prev) => ({
+            ...prev,
+            tasks: prev.tasks.map((t) =>
+                t.onBoard ? { ...t, onBoard: false } : t
+            ),
+            layouts: [],
+        }));
+    }, []);
+
     return {
         // State
         tasks: state.tasks,
@@ -358,5 +382,7 @@ export function useBoardState() {
         moveToBacklog,
         dropFromSidebar,
         duplicateTask,
+        clearAllTasks,
+        moveAllToBacklog,
     };
 }

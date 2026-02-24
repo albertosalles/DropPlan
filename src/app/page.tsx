@@ -2,20 +2,16 @@
 
 import { useBoardState } from "@/hooks/useBoardState";
 import Header from "@/components/layout/Header";
-import Sidebar from "@/components/layout/Sidebar";
+import BottomPanel from "@/components/layout/Sidebar";
 import WeeklyGrid from "@/components/board/WeeklyGrid";
 
 /**
  * DropPlan — Main Page
  *
- * Assembles the three top-level sections:
- *   1. Header  — branding + template selector
- *   2. Sidebar — task creation form + backlog list
- *   3. Grid    — react-grid-layout weekly board
- *
- * All state flows through the `useBoardState` hook which
- * manages tasks, layouts, template selection, and IndexedDB
- * persistence.
+ * Vertical layout:
+ *   1. Header       — branding + template selector
+ *   2. WeeklyGrid   — full-width weekly board (top area)
+ *   3. BottomPanel   — task creation + backlog (bottom area)
  */
 export default function HomePage() {
   const {
@@ -34,6 +30,8 @@ export default function HomePage() {
     moveToBacklog,
     dropFromSidebar,
     duplicateTask,
+    clearAllTasks,
+    moveAllToBacklog,
   } = useBoardState();
 
   // Wait for IndexedDB hydration before rendering
@@ -49,39 +47,39 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="flex flex-col min-h-screen">
       {/* Top header */}
       <Header
         activeTemplateId={activeTemplateId}
         onTemplateChange={setActiveTemplate}
       />
 
-      {/* Main content: Sidebar + Grid */}
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar
-          backlogTasks={backlogTasks}
+      {/* Grid area — full width, fixed height based on template */}
+      <main className="bg-gradient-to-b from-gray-100 via-gray-50 to-white px-4 pt-4">
+        <WeeklyGrid
+          tasks={boardTasks}
+          layouts={layouts}
           template={activeTemplate}
-          onAddTask={addTask}
-          onRemoveTask={removeTask}
+          onLayoutChange={onLayoutChange}
           onToggleComplete={toggleComplete}
-          onMoveToBoard={moveToBoard}
+          onRemoveTask={removeTask}
+          onMoveToBacklog={moveToBacklog}
+          onDropFromSidebar={dropFromSidebar}
+          onDuplicateTask={duplicateTask}
         />
+      </main>
 
-        {/* Grid area with subtle background */}
-        <main className="flex-1 overflow-auto bg-gradient-to-b from-gray-100 via-gray-50 to-white p-4">
-          <WeeklyGrid
-            tasks={boardTasks}
-            layouts={layouts}
-            template={activeTemplate}
-            onLayoutChange={onLayoutChange}
-            onToggleComplete={toggleComplete}
-            onRemoveTask={removeTask}
-            onMoveToBacklog={moveToBacklog}
-            onDropFromSidebar={dropFromSidebar}
-            onDuplicateTask={duplicateTask}
-          />
-        </main>
-      </div>
+      {/* Bottom panel — backlog + task creation */}
+      <BottomPanel
+        backlogTasks={backlogTasks}
+        template={activeTemplate}
+        onAddTask={addTask}
+        onRemoveTask={removeTask}
+        onToggleComplete={toggleComplete}
+        onMoveToBoard={moveToBoard}
+        onClearAll={clearAllTasks}
+        onMoveAllToBacklog={moveAllToBacklog}
+      />
     </div>
   );
 }

@@ -63,47 +63,46 @@ const TaskCard = React.forwardRef<HTMLDivElement, TaskCardProps & React.HTMLAttr
         `}
                 {...rest}
             >
-                {/* Card content */}
-                <div className="flex items-start gap-2 p-3 h-full">
-                    {/* Checkbox (only if hasCheckbox) */}
-                    {task.hasCheckbox && (
-                        <button
-                            className={`
-                mt-0.5 flex-shrink-0 w-4 h-4 rounded border
-                transition-colors duration-150
-                ${task.completed
-                                    ? `${colors.bg} ${colors.border} ${colors.text}`
-                                    : `border-gray-300 hover:border-gray-500`
-                                }
-              `}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleComplete(task.id);
-                            }}
-                            title={task.completed ? "Marcar como pendiente" : "Marcar como completada"}
-                        >
-                            {task.completed && (
-                                <svg className="w-full h-full" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z" />
-                                </svg>
-                            )}
-                        </button>
-                    )}
+                {/* Checkbox – small corner overlay */}
+                {task.hasCheckbox && (
+                    <button
+                        className={`
+                            absolute top-1.5 left-1.5 z-10 w-4 h-4 rounded border
+                            transition-colors duration-150
+                            ${task.completed
+                                ? `${colors.bg} ${colors.border} ${colors.text}`
+                                : `border-gray-300/60 hover:border-gray-500 bg-white/50`
+                            }
+                        `}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleComplete(task.id);
+                        }}
+                        title={task.completed ? "Marcar como pendiente" : "Marcar como completada"}
+                    >
+                        {task.completed && (
+                            <svg className="w-full h-full" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z" />
+                            </svg>
+                        )}
+                    </button>
+                )}
 
-                    {/* Reminder icon (when no checkbox) */}
-                    {!task.hasCheckbox && (
-                        <span className={`mt-0.5 flex-shrink-0 text-xs ${colors.text}`} title="Recordatorio">
-                            🎈
-                        </span>
-                    )}
+                {/* Reminder pin – small corner indicator */}
+                {!task.hasCheckbox && (
+                    <span className={`absolute top-1 left-1.5 z-10 text-[10px] ${colors.text}`} title="Recordatorio">
+                        📌
+                    </span>
+                )}
 
-                    {/* Title */}
+                {/* Title – centered, large and bold */}
+                <div className="flex items-center justify-center h-full w-full px-2 py-1">
                     <span
                         className={`
-              text-sm font-medium leading-tight flex-1
-              ${colors.text}
-              ${task.completed ? "line-through" : ""}
-            `}
+                            text-base font-medium leading-snug text-center
+                            ${colors.text}
+                            ${task.completed ? "line-through" : ""}
+                        `}
                     >
                         {task.title}
                     </span>
